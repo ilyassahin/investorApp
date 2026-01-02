@@ -1,0 +1,60 @@
+# --- Java / Maven ---
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# Maven Wrapper'ı genelde tutmak isteriz ama .mvn klasörünü ignore etmek isterseniz açabilirsiniz
+# .mvn/
+# mvnw
+# mvnw.cmd
+
+# --- Spring Boot ---
+help.md
+.mvn/wrapper/maven-wrapper.properties
+
+# --- IDEs (IntelliJ, Eclipse, VS Code) ---
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.code-workspace
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Frontend / Node.js / React ---
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- H2 Database Files ---
+*.mv.db
+*.trace.db
+
+# --- Agent / Temporary ---
+.gemini/
+.agent/workflow_state.json

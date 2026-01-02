@@ -1,0 +1,87 @@
+.cashflow-page {
+    animation: fadeIn 0.3s ease;
+}
+
+.filter-section {
+    margin-bottom: var(--spacing-lg);
+}
+
+.investor-filter {
+    max-width: 300px;
+}
+
+.flow-type-buttons {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.flow-btn {
+    flex: 1;
+    padding: var(--spacing-md);
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.flow-btn:hover {
+    border-color: var(--border-light);
+    color: var(--text-primary);
+}
+
+.flow-btn.deposit.active {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.flow-btn.withdrawal.active {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.summary-bar {
+    display: flex;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.summary-item {
+    flex: 1;
+    text-align: center;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--spacing-xs);
+}
+
+.summary-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+    .summary-bar {
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+
+    .flow-type-buttons {
+        flex-direction: column;
+    }
+}

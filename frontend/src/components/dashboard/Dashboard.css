@@ -1,0 +1,128 @@
+.dashboard {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.market-bar {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.market-rate {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-sm);
+}
+
+.rate-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.rate-amount {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.market-rate.gold .rate-amount {
+    color: var(--warning);
+}
+
+.market-rate.silver .rate-amount {
+    color: #94a3b8;
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+
+.investor-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.investor-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.investor-item:hover {
+    background: var(--bg-card-hover);
+    transform: translateX(4px);
+}
+
+.investor-avatar {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary);
+    color: white;
+    font-weight: 600;
+    font-size: 1.125rem;
+    border-radius: var(--radius-full);
+}
+
+.investor-info {
+    flex: 1;
+}
+
+.investor-name {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.investor-stats {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.investor-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.text-muted {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+@media (max-width: 768px) {
+    .market-bar {
+        flex-wrap: wrap;
+    }
+
+    .market-rate {
+        flex: 1 1 45%;
+    }
+}

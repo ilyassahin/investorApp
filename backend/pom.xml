@@ -61,6 +61,12 @@
 			<version>2.3.0</version>
 		</dependency>
 		
+		<!-- Jackson XML for TCMB API -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-xml</artifactId>
+		</dependency>
+		
 		<!-- Testing -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

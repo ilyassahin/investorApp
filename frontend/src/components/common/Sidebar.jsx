@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import axios from 'axios';
 import './Sidebar.css';
 
 const Sidebar = () => {
     const location = useLocation();
+    const [marketData, setMarketData] = useState({
+        usd: '...',
+        eur: '...',
+        gold: '...'
+    });
 
     const menuItems = [
         { path: '/', icon: '📊', label: 'Dashboard' },
@@ -12,6 +18,29 @@ const Sidebar = () => {
         { path: '/cash-flows', icon: '💸', label: 'Para Hareketleri' },
         { path: '/market', icon: '📈', label: 'Piyasa' },
     ];
+
+    useEffect(() => {
+        const fetchMarketData = async () => {
+            try {
+                const response = await axios.get('http://localhost:8080/api/market');
+                const data = response.data;
+
+                setMarketData({
+                    usd: data.currencies?.USD?.toFixed(2) || '...',
+                    eur: data.currencies?.EUR?.toFixed(2) || '...',
+                    gold: data.gold?.GRAM?.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) || '...'
+                });
+            } catch (error) {
+                console.error('Piyasa verileri yüklenemedi:', error);
+            }
+        };
+
+        fetchMarketData();
+        // Refresh every 30 seconds
+        const interval = setInterval(fetchMarketData, 30000);
+
+        return () => clearInterval(interval);
+    }, []);
 
     return (
         <aside className="sidebar">
@@ -46,15 +75,15 @@ const Sidebar = () => {
                     <div className="widget-rates">
                         <div className="rate-item">
                             <span>USD/TRY</span>
-                            <span className="rate-value">34.50</span>
+                            <span className="rate-value">{marketData.usd}</span>
                         </div>
                         <div className="rate-item">
                             <span>EUR/TRY</span>
-                            <span className="rate-value">36.00</span>
+                            <span className="rate-value">{marketData.eur}</span>
                         </div>
                         <div className="rate-item">
                             <span>Altın (gr)</span>
-                            <span className="rate-value">2,850</span>
+                            <span className="rate-value">{marketData.gold}</span>
                         </div>
                     </div>
                 </div>

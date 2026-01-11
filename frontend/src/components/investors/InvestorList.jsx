@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import investorService from '../../services/investorService';
 import { formatCurrency, formatPercentage, getReturnClass } from '../../utils/formatters';
 import InvestorForm from './InvestorForm';
+import ConfirmDialog from '../common/ConfirmDialog';
 import './InvestorList.css';
 
 const InvestorList = () => {
@@ -10,6 +11,7 @@ const InvestorList = () => {
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [editingInvestor, setEditingInvestor] = useState(null);
+    const [deleteConfirm, setDeleteConfirm] = useState({ show: false, investor: null });
 
     useEffect(() => {
         loadInvestors();

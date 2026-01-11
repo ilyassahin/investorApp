@@ -31,22 +31,22 @@ public class MarketDataService {
     // Fallback/default prices (can be updated manually)
     private static final Map<String, BigDecimal> DEFAULT_PRICES = new HashMap<>() {
         {
-            // Currencies
-            put("USD", new BigDecimal("34.50"));
-            put("EUR", new BigDecimal("36.00"));
-            put("GBP", new BigDecimal("43.50"));
+            // Currencies (approximate 2026 values)
+            put("USD", new BigDecimal("43.00"));
+            put("EUR", new BigDecimal("50.00"));
+            put("GBP", new BigDecimal("57.50"));
 
-            // Gold prices (TRY)
-            put("XAU", new BigDecimal("2850")); // Gram altın
-            put("GOLD_GRAM", new BigDecimal("2850"));
-            put("GOLD_ONS", new BigDecimal("88000"));
-            put("GOLD_CEYREK", new BigDecimal("4650"));
-            put("GOLD_YARIM", new BigDecimal("9300"));
-            put("GOLD_TAM", new BigDecimal("18500"));
+            // Gold prices (TRY) - approximate 2026 values
+            put("XAU", new BigDecimal("3500")); // Gram altın
+            put("GOLD_GRAM", new BigDecimal("3500"));
+            put("GOLD_ONS", new BigDecimal("108000"));
+            put("GOLD_CEYREK", new BigDecimal("5700"));
+            put("GOLD_YARIM", new BigDecimal("11400"));
+            put("GOLD_TAM", new BigDecimal("22800"));
 
             // Silver (TRY per gram)
-            put("XAG", new BigDecimal("35"));
-            put("SILVER_GRAM", new BigDecimal("35"));
+            put("XAG", new BigDecimal("42"));
+            put("SILVER_GRAM", new BigDecimal("42"));
 
             // Some popular BIST stocks (example prices)
             put("THYAO", new BigDecimal("290"));
@@ -142,8 +142,7 @@ public class MarketDataService {
         log.info("Piyasa verileri güncelleniyor...");
         try {
             fetchCurrencyRates();
-            // Note: Gold, Silver, and Stock prices would require different APIs
-            // For now, we use manual updates or default values
+            fetchGoldPrices();
         } catch (Exception e) {
             log.warn("Piyasa verileri güncellenemedi: {}", e.getMessage());
         }
@@ -151,40 +150,128 @@ public class MarketDataService {
 
     private void fetchCurrencyRates() {
         try {
-            // Using Frankfurter API for currency rates (free, no API key required)
-            String url = "https://api.frankfurter.app/latest?from=USD&to=TRY";
-            @SuppressWarnings("unchecked")
-            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            // Using TCMB (Turkish Central Bank) official API
+            String url = "https://www.tcmb.gov.tr/kurlar/today.xml";
+            String xmlResponse = restTemplate.getForObject(url, String.class);
 
-            if (response != null && response.containsKey("rates")) {
-                @SuppressWarnings("unchecked")
-                Map<String, Number> rates = (Map<String, Number>) response.get("rates");
-
-                if (rates.containsKey("TRY")) {
-                    BigDecimal usdTry = new BigDecimal(rates.get("TRY").toString());
-                    updatePrice("USD", AssetType.CURRENCY, usdTry);
-                    log.info("USD/TRY kuru güncellendi: {}", usdTry);
-                }
-            }
-
-            // EUR rate
-            String eurUrl = "https://api.frankfurter.app/latest?from=EUR&to=TRY";
-            @SuppressWarnings("unchecked")
-            Map<String, Object> eurResponse = restTemplate.getForObject(eurUrl, Map.class);
-
-            if (eurResponse != null && eurResponse.containsKey("rates")) {
-                @SuppressWarnings("unchecked")
-                Map<String, Number> eurRates = (Map<String, Number>) eurResponse.get("rates");
-
-                if (eurRates.containsKey("TRY")) {
-                    BigDecimal eurTry = new BigDecimal(eurRates.get("TRY").toString());
-                    updatePrice("EUR", AssetType.CURRENCY, eurTry);
-                    log.info("EUR/TRY kuru güncellendi: {}", eurTry);
-                }
+            if (xmlResponse != null) {
+                parseTcmbXml(xmlResponse);
             }
 
         } catch (Exception e) {
             log.error("Döviz kurları çekilemedi: {}", e.getMessage());
+        }
+    }
+
+    private void parseTcmbXml(String xml) {
+        try {
+            // Parse USD
+            String usdPattern = "<Currency[^>]*Kod=\"USD\"[^>]*>.*?<ForexSelling>([0-9.]+)</ForexSelling>.*?</Currency>";
+            java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(usdPattern,
+                    java.util.regex.Pattern.DOTALL);
+            java.util.regex.Matcher matcher = pattern.matcher(xml);
+
+            if (matcher.find()) {
+                BigDecimal usdTry = new BigDecimal(matcher.group(1));
+                updatePrice("USD", AssetType.CURRENCY, usdTry);
+                log.info("USD/TRY kuru güncellendi: {}", usdTry);
+            }
+
+            // Parse EUR
+            String eurPattern = "<Currency[^>]*Kod=\"EUR\"[^>]*>.*?<ForexSelling>([0-9.]+)</ForexSelling>.*?</Currency>";
+            pattern = java.util.regex.Pattern.compile(eurPattern, java.util.regex.Pattern.DOTALL);
+            matcher = pattern.matcher(xml);
+
+            if (matcher.find()) {
+                BigDecimal eurTry = new BigDecimal(matcher.group(1));
+                updatePrice("EUR", AssetType.CURRENCY, eurTry);
+                log.info("EUR/TRY kuru güncellendi: {}", eurTry);
+            }
+
+            // Parse GBP
+            String gbpPattern = "<Currency[^>]*Kod=\"GBP\"[^>]*>.*?<ForexSelling>([0-9.]+)</ForexSelling>.*?</Currency>";
+            pattern = java.util.regex.Pattern.compile(gbpPattern, java.util.regex.Pattern.DOTALL);
+            matcher = pattern.matcher(xml);
+
+            if (matcher.find()) {
+                BigDecimal gbpTry = new BigDecimal(matcher.group(1));
+                updatePrice("GBP", AssetType.CURRENCY, gbpTry);
+                log.info("GBP/TRY kuru güncellendi: {}", gbpTry);
+            }
+
+        } catch (Exception e) {
+            log.error("TCMB XML parse hatası: {}", e.getMessage());
+        }
+    }
+
+    private void fetchGoldPrices() {
+        try {
+            // Using a public Turkish gold price API
+            String url = "https://finans.truncgil.com/v4/today.json";
+            @SuppressWarnings("unchecked")
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+
+            if (response != null) {
+                // Gram altın (GRA key in API)
+                if (response.containsKey("GRA")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> gramAltin = (Map<String, Object>) response.get("GRA");
+                    if (gramAltin.containsKey("Selling")) {
+                        BigDecimal price = new BigDecimal(gramAltin.get("Selling").toString());
+                        updatePrice("GOLD_GRAM", AssetType.GOLD, price);
+                        updatePrice("XAU", AssetType.GOLD, price);
+                        log.info("Gram altın fiyatı güncellendi: {} TRY", price);
+                    }
+                }
+
+                // Çeyrek altın
+                if (response.containsKey("CEYREKALTIN")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> ceyrekAltin = (Map<String, Object>) response.get("CEYREKALTIN");
+                    if (ceyrekAltin.containsKey("Selling")) {
+                        BigDecimal price = new BigDecimal(ceyrekAltin.get("Selling").toString());
+                        updatePrice("GOLD_CEYREK", AssetType.GOLD, price);
+                        log.info("Çeyrek altın fiyatı güncellendi: {} TRY", price);
+                    }
+                }
+
+                // Yarım altın
+                if (response.containsKey("YARIMALTIN")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> yarimAltin = (Map<String, Object>) response.get("YARIMALTIN");
+                    if (yarimAltin.containsKey("Selling")) {
+                        BigDecimal price = new BigDecimal(yarimAltin.get("Selling").toString());
+                        updatePrice("GOLD_YARIM", AssetType.GOLD, price);
+                        log.info("Yarım altın fiyatı güncellendi: {} TRY", price);
+                    }
+                }
+
+                // Tam altın
+                if (response.containsKey("TAMALTIN")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> tamAltin = (Map<String, Object>) response.get("TAMALTIN");
+                    if (tamAltin.containsKey("Selling")) {
+                        BigDecimal price = new BigDecimal(tamAltin.get("Selling").toString());
+                        updatePrice("GOLD_TAM", AssetType.GOLD, price);
+                        log.info("Tam altın fiyatı güncellendi: {} TRY", price);
+                    }
+                }
+
+                // Gümüş
+                if (response.containsKey("GUMUS")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> gumus = (Map<String, Object>) response.get("GUMUS");
+                    if (gumus.containsKey("Selling")) {
+                        BigDecimal price = new BigDecimal(gumus.get("Selling").toString());
+                        updatePrice("XAG", AssetType.SILVER, price);
+                        updatePrice("SILVER_GRAM", AssetType.SILVER, price);
+                        log.info("Gümüş fiyatı güncellendi: {} TRY", price);
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            log.error("Altın fiyatları çekilemedi: {}", e.getMessage());
         }
     }
 
